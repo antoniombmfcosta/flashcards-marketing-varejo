@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards — Prova de Marketing de Varejo (Aulas 01 a 06)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .card-transition { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center py-8 px-4 font-sans">
+
+  <header class="w-full max-w-3xl mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+      <div>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
+          Preparação de Prova • Prof. Luiz Gustavo Ganev
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">Marketing de Varejo (Aulas 01 a 06)</h1>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-center">
+          <div class="text-xs text-slate-400">Acertos</div>
+          <div id="score-display" class="font-bold text-emerald-400 text-base">0 / 0</div>
+        </div>
+        <button id="shuffle-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2.5 rounded-xl border border-slate-700 font-medium transition cursor-pointer">
+          Embaralhar
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div id="filter-bar" class="flex flex-wrap gap-2 mb-4">
+      <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 cursor-pointer">Todas (24)</button>
+      <button data-filter="1" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Aula 01 • Estrutura</button>
+      <button data-filter="2" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Aula 02 • Atacado/Concorrência</button>
+      <button data-filter="3" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Aula 03 • Análise Consumidor</button>
+      <button data-filter="4" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Aula 04 • 10 Fatores</button>
+      <button data-filter="5" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Aula 05 • Macroambiente</button>
+      <button data-filter="6" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Aula 06 • CIM & PDV</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+      <div id="progress-bar" class="bg-amber-500 h-2 transition-all duration-300" style="width: 4%"></div>
+    </div>
+    <div class="flex justify-between text-xs text-slate-400 mt-1.5">
+      <span id="card-counter">Card 1 de 24</span>
+      <span id="topic-label" class="text-amber-300 font-medium">Aula 01</span>
+    </div>
+  </header>
+
+  <!-- Card Container -->
+  <main class="w-full max-w-3xl perspective-1000 mb-6">
+    <div id="flashcard-inner" class="grid w-full transform-style-3d card-transition">
+      
+      <!-- FRONT -->
+      <div id="card-front" class="col-start-1 row-start-1 w-full backface-hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-8 flex flex-col justify-between shadow-2xl">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span id="front-badge" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-amber-300 border border-slate-700">Aula 01</span>
+            <span class="text-xs text-slate-500">Selecione uma alternativa para revelar</span>
+          </div>
+          <h2 id="question-text" class="text-lg sm:text-xl font-semibold text-white leading-snug mb-5"></h2>
+          <div id="options-container" class="space-y-2.5"></div>
+        </div>
+        <div class="pt-4 flex justify-between items-center border-t border-slate-800/80 mt-4">
+          <span id="feedback-msg" class="text-sm font-medium"></span>
+          <button id="flip-to-back-btn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">
+            Virar Card (Explicação) ↻
+          </button>
+        </div>
+      </div>
+
+      <!-- BACK -->
+      <div id="card-back" class="col-start-1 row-start-1 w-full backface-hidden rotate-y-180 bg-slate-900 border border-amber-500/40 rounded-2xl p-5 sm:p-8 flex flex-col justify-between shadow-2xl">
+        <div class="overflow-y-auto pr-1">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Resposta Correta & Explicação</span>
+            <button id="flip-to-front-btn" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800 cursor-pointer">Voltar à pergunta ↺</button>
+          </div>
+          <div id="correct-answer-box" class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 mb-4 text-emerald-200 font-medium text-sm sm:text-base"></div>
+          <p id="explanation-text" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4"></p>
+          <div id="exam-tip-box" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 text-amber-200 text-xs sm:text-sm"></div>
+        </div>
+        <div class="pt-4 flex justify-end border-t border-slate-800/80 mt-4">
+          <button id="next-from-back-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
+            Próximo Card →
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Navigation -->
+  <footer class="w-full max-w-3xl flex items-center justify-between">
+    <button id="prev-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition cursor-pointer">
+      ← Anterior
+    </button>
+    <button id="reset-btn" class="text-xs text-slate-500 hover:text-slate-300 underline cursor-pointer">
+      Reiniciar sessão
+    </button>
+    <button id="next-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition cursor-pointer">
+      Próximo →
+    </button>
+  </footer>
+
+  <script>
+    const allCards = [
+      // AULA 01
+      {
+        aula: 1,
+        topic: "Aula 01 • Estrutura e Funcionamento",
+        q: "Qual é o objetivo real do Marketing de Varejo e a origem etimológica do termo 'varejo' no Brasil?",
+        options: [
+          "Apenas expor mercadorias; vem de 'variação' de preços sazonais.",
+          "Otimizar ações publicitárias para atrair clientes, alavancar vendas e gerar dados de consumo/tendências; vem de 'vara' (bastão de medição para venda fracionada).",
+          "Substituir o atacado nas fábricas; vem de 'varredura' de estoque.",
+          "Reduzir o mix de produtos ao mínimo; vem de 'vareta' usada em contabilidade."
+        ],
+        correct: 1,
+        explanation: "A palavra deriva de 'vara' (bastão padrão de ~1m usado para medir e cortar tecidos/cordas em frações, em oposição aos lotes fechados do atacado). Estrategicamente, o marketing de varejo busca otimizar ações publicitárias para atrair clientes e alavancar vendas, além de capturar inteligência sobre tendências regionais e concorrência.",
+        tip: "Dica de Prova: Lembre sempre dos dois papéis: (1) atrair/converter vendas e (2) fornecer dados de mercado/região ao gestor."
+      },
+      {
+        aula: 1,
+        topic: "Aula 01 • Siglas Essenciais",
+        q: "Assinale a correspondência correta entre as siglas ZMOT, O2O e DNVB apresentadas na Aula 01:",
+        options: [
+          "ZMOT: Zona de Margem Otimizada; O2O: Operação 2x0; DNVB: Distribuidora Nacional de Varejo.",
+          "ZMOT: Zero Moment of Truth (pesquisa online prévia); O2O: Online to Offline (atrair no digital para consumir na loja física); DNVB: Digital Native Vertical Brand.",
+          "ZMOT: Zero Marketing Offline; O2O: Offline to Online; DNVB: Dados Nativos de Venda B2B.",
+          "ZMOT: Zona Média de Tráfego; O2O: Omni-to-Omni; DNVB: Departamento Nacional de Vendas."
+        ],
+        correct: 1,
+        explanation: "ZMOT é o Momento Zero da Verdade (pesquisa online prévia antes de ir à loja); O2O (Online to Offline) atrai o cliente no digital para consumir no ponto físico; e DNVB (Digital Native Vertical Brand) são marcas nascidas na internet que controlam da produção ao PDV.",
+        tip: "Dica de Prova: DNVBs no Brasil incluem Insider, Sallve e Yuool (veremos mais na Aula 02!)."
+      },
+      {
+        aula: 1,
+        topic: "Aula 01 • Mix de Varejo e Localização",
+        q: "Quais são as 6 dimensões do Mix de Varejo e Localização e como se diferenciam as políticas de preço EDLP e High-Low?",
+        options: [
+          "Preço, Produto, Localização, Apresentação, Comunicação e Atendimento. EDLP mantém preços baixos todos os dias; High-Low usa preços referenciais mais altos com grandes promoções periódicas.",
+          "Produto, Praça, Promoção, Pessoas, Processos e Evidência. EDLP é exclusivo de luxo; High-Low é exclusivo de atacarejo.",
+          "Preço, Estoque, Logística, Crédito, Mídia e Pós-venda. EDLP e High-Low significam a mesma coisa.",
+          "Localização, Preço, Embalagem, Entrega, Garantia e CRM. EDLP significa preço dinâmico por IA."
+        ],
+        correct: 0,
+        explanation: "O composto operacional do varejo abrange 6 dimensões: (1) Preço, (2) Produto/Sortimento (inclui Private Labels/Marcas Próprias), (3) Localização, (4) Apresentação (merchandising/atmosfera), (5) Comunicação e (6) Atendimento. EDLP (Everyday Low Pricing) gera previsibilidade; High-Low gera picos promocionais de impacto.",
+        tip: "Dica de Prova: Marcas Próprias (ex.: Qualitá) garantem margens superiores e diferenciação de bandeira."
+      },
+      {
+        aula: 1,
+        topic: "Aula 01 • Formatos e Omnicanalidade",
+        q: "No ecossistema brasileiro e omnicanal, qual afirmação está CORRETA?",
+        options: [
+          "Bancos comerciais não são considerados varejo por venderem serviços intangíveis.",
+          "Click & Collect envia o produto da casa do cliente para a loja; Ship from Store exige compra presencial.",
+          "Bancos comerciais formam um dos maiores varejos da economia (Varejo Bancário); Click & Collect é comprar online e retirar na loja, e Ship from Store é enviar direto do estoque da loja física.",
+          "Lojas autônomas (Just Walk Out) dependem exclusivamente de vendedores consultivos no caixa."
+        ],
+        correct: 2,
+        explanation: "Bancos operam redes capilares de agências (PDV) com sortimento de crédito/seguros ao consumidor final. Na omnicanalidade, Click & Collect permite comprar online e retirar na loja, enquanto Ship from Store usa a loja física como mini-CD para envio rápido.",
+        tip: "Dica de Prova: Não esqueça do Live Commerce (lives com compra imediata) e da Logística Reversa na economia circular."
+      },
+
+      // AULA 02
+      {
+        aula: 2,
+        topic: "Aula 02 • Atacado vs. Varejo",
+        q: "Comparando estruturas e margens típicas entre Atacado (Wholesale) e Varejo (Retail), qual alternativa é verdadeira?",
+        options: [
+          "Atacado tem margem bruta de 25–40% e fica em pontos centrais nobres.",
+          "Varejo tem margem bruta de 12–18%, líquida de 1–3% e opera em galpões periféricos.",
+          "Atacado (B2B) tem margem bruta típica de 12–18% (líquida 1–3%), galpões periféricos e giro altíssimo; Varejo (B2C) tem margem bruta de 25–40% (líquida 2–6%) e pontos centrais de alto fluxo.",
+          "Ambos operam com a mesma margem líquida e o mesmo giro de estoque."
+        ],
+        correct: 2,
+        explanation: "Segundo Kotler e Parente, o atacado vende para revenda/uso comercial em lotes fechados (margem bruta 12–18%, líquida 1–3%, lucro pelo volume e giro altíssimo). O varejo vende unidades fracionadas ao consumidor final (bruta 25–40%, líquida 2–6%, absorvendo aluguel nobre e equipe de loja).",
+        tip: "Dica de Prova: O varejo resolve as discrepâncias de quantidade e sortimento para o consumidor final."
+      },
+      {
+        aula: 2,
+        topic: "Aula 02 • Concorrência e Atacado",
+        q: "Sobre Concorrência Direta vs. Indireta e Taxonomia do Atacado (Levy & Weitz), qual alternativa está CORRETA?",
+        options: [
+          "Brokers e Representantes assumem posse física e risco de estoque das mercadorias.",
+          "Concorrência Indireta disputa o mesmo formato idêntico; Concorrência Direta disputa o Share of Wallet com formatos diferentes.",
+          "Concorrência Indireta envolve formatos diferentes disputando o mesmo orçamento (Share of Wallet / Jobs to be Done); Brokers/Representantes facilitam negócios por comissão sem assumir posse nem risco de estoque.",
+          "Distribuidores Exclusivos não possuem metas de positivação no PDV."
+        ],
+        correct: 2,
+        explanation: "Padaria vs. supermercado ou Netflix vs. TikTok ilustram concorrência indireta (disputa pelo mesmo orçamento ou tempo). Nos formatos de atacado: Linha Completa tem estoque e entrega; Distribuidor Exclusivo tem contrato regional da indústria; Brokers/Representantes não compram nem estocam.",
+        tip: "Dica de Prova: 'Jobs to be Done' explica por que formatos distintos são concorrentes indiretos implacáveis."
+      },
+      {
+        aula: 2,
+        topic: "Aula 02 • Roda do Varejo e Cash & Carry",
+        q: "O que postula a Teoria da Roda do Varejo (Malcolm McNair, 1958) e o que caracteriza a 'Operação Espartana'?",
+        options: [
+          "Entrantes começam com preços altos e luxo, depois cortam serviços para virar atacarejo.",
+          "Entrantes começam com operação espartana (baixo custo, concreto polido, sem empacotadores, mercadoria em paletes); com o tempo encarecem adicionando serviços e ficam vulneráveis a um novo entrante espartano.",
+          "A Roda do Varejo afirma que o e-commerce sempre elimina todas as lojas físicas em 5 anos.",
+          "Cash & Carry significa entrega gratuita em domicílio com faturamento em 60 dias."
+        ],
+        correct: 1,
+        explanation: "Na Roda do Varejo (McNair), o ciclo tem 3 fases: (1) Entrante espartano de baixo custo ganha mercado; (2) Adiciona serviços/luxos e encarece; (3) Torna-se vulnerável a um novo entrante espartano. No Cash & Carry ('Pague à Vista e Carregue'), o próprio comprador vai ao galpão, paga na hora e transporta.",
+        tip: "Dica de Prova: Assaí e Atacadão são exemplos clássicos de operação espartana e híbrido Atacarejo (concorrente E fornecedor do pequeno varejo)."
+      },
+      {
+        aula: 2,
+        topic: "Aula 02 • Conflitos de Canal e Novas Operações",
+        q: "Quando uma farmácia vende chocolates na fila do caixa ou um hipermercado vende pneus e livros, ocorre qual tipo de competição de canal (Kotler)?",
+        options: [
+          "Competição Vertical.",
+          "Competição Horizontal.",
+          "Competição Intertipos (Scrambled Merchandising).",
+          "Competição Entre Sistemas."
+        ],
+        correct: 2,
+        explanation: "Competição Intertipos decorre do Scrambled Merchandising (sortimento misturado): formatos distintos disputam a mesma categoria para aproveitar tráfego e aumentar ticket médio. Já Horizontal é mesmo nível (Assaí vs. Atacadão); Vertical é indústria D2C vs. lojista; Entre Sistemas é franquia integrada vs. loja avulsa.",
+        tip: "Dica de Prova: Lembre também de VMI (estoque reabastecido pelo sistema da fábrica), Guide Shops (DNVBs) e Dark Stores (Quick Commerce 15–45 min)."
+      },
+
+      // AULA 03
+      {
+        aula: 3,
+        topic: "Aula 03 • McClelland e Motivações",
+        q: "Na Teoria das Três Necessidades de David McClelland (1961), como um mesmo smartwatch pode ser vendido para diferentes perfis no PDV?",
+        options: [
+          "Por Fisiologia ou Segurança apenas.",
+          "Por Realização (nAch) destacando métricas de saúde e metas de treino; por Poder (nPow) destacando a sofisticação da caixa em titânio e status.",
+          "Por Afiliação (nAff) destacando o preço baixo do atacarejo.",
+          "McClelland não se aplica ao varejo, apenas a recursos humanos."
+        ],
+        correct: 1,
+        explanation: "McClelland divide as necessidades adquiridas em Poder (nPow: prestígio/status/VIP), Afiliação (nAff: pertencimento/comunidade) e Realização (nAch: metas/maestria/performance). O argumento de venda no PDV muda conforme a necessidade motriz do cliente.",
+        tip: "Dica de Prova: Necessidade (requisito básico, ex.: fome) vs. Desejo (objeto específico moldado pela cultura, ex.: hambúrguer artesanal)."
+      },
+      {
+        aula: 3,
+        topic: "Aula 03 • 5 Motivações e Third Place",
+        q: "Qual das 5 Grandes Motivações de Compra transforma a loja física ou shopping no 'Terceiro Lugar' (Third Place de Ray Oldenburg)?",
+        options: [
+          "Aquisição de Bens (eficiência transacional pura).",
+          "Controle e Interação (self-checkout e RFID).",
+          "Socialização (compras como lazer coletivo e convivência entre casa e trabalho).",
+          "Busca de Informação (validação sensorial de ficha técnica)."
+        ],
+        correct: 2,
+        explanation: "As 5 motivações são: (1) Escapismo Social (Retail Therapy / alívio da rotina), (2) Busca de Informação, (3) Controle & Interação (autonomia/self-checkout), (4) Socialização (Third Place: praças de alimentação, feiras) e (5) Aquisição de Bens (utilitária/rápida).",
+        tip: "Dica de Prova: Se o cliente sabe mais que o vendedor na Busca de Informação, a autoridade da loja física é anulada."
+      },
+      {
+        aula: 3,
+        topic: "Aula 03 • Pirâmide de Maslow no Varejo",
+        q: "Qual é a 'armadilha de confundir o nível de atuação' na Pirâmide de Maslow aplicada ao varejo?",
+        options: [
+          "Vender produtos de higiene em farmácias.",
+          "Um varejista de volume (base da pirâmide / preço baixo) reformar a loja para parecer gourmet e encarecer preços: o cliente de preço foge para o atacarejo e o cliente gourmet não reconhece a marca como nobre.",
+          "Usar marcas próprias para melhorar a margem.",
+          "Atender exclusivamente o nível de Autorrealização em livrarias."
+        ],
+        correct: 1,
+        explanation: "Maslow (1943): 1. Fisiológicas (cesta básica), 2. Segurança (farmácia/EPI/seguro), 3. Sociais (presentes/flores), 4. Estima (luxo/status), 5. Autorrealização (livros/ecoturismo). Misturar proposta de volume (base) com proposta de luxo/gourmet (topo) sem marcas separadas gera confusão e perda dos dois públicos.",
+        tip: "Dica de Prova: Base = giro rápido e margem apertada; Topo = experiência, exclusividade e margem elevada."
+      },
+      {
+        aula: 3,
+        topic: "Aula 03 • EBM, Schiffman & Kanuk e Shopper",
+        q: "Sobre os papéis de compra (EBM), Shopper vs. Consumer e comportamento híbrido, assinale a opção CORRETA:",
+        options: [
+          "Shopper é quem usa o produto em casa; Consumer é quem empurra o carrinho na loja.",
+          "Showrooming é pesquisar online e comprar na loja física; Webrooming é testar na loja e comprar online.",
+          "No EBM há 5 papéis (Iniciador, Influenciador, Decisor, Comprador, Usuário); Shopper decide no PDV (>70% das decisões) e Showrooming é testar na loja física e comprar online mais barato.",
+          "Dissonância cognitiva acontece antes de o cliente entrar na loja."
+        ],
+        correct: 2,
+        explanation: "Shopper = quem está no PDV (foco em preço, embalagem, promoção); Consumer = usuário final em casa. Showrooming = vê na loja física, compra online; Webrooming = pesquisa online, compra na loja física. Na fase de Saída (Schiffman & Kanuk): Compra de Teste, Repetição e Dissonância Cognitiva (arrependimento pós-compra).",
+        tip: "Dica de Prova: Comunicação dupla na embalagem infantil fala com a criança (Iniciadora, a 1m do chão) na frente e com os pais (Decisores) no verso nutricional."
+      },
+
+      // AULA 04
+      {
+        aula: 4,
+        topic: "Aula 04 • Os 10 Fatores do Consumidor",
+        q: "Na Aula 04, quais são os 10 fatores listados pelo Prof. Luiz Gustavo Ganev que influenciam o comportamento do consumidor?",
+        options: [
+          "Apenas os 4 Ps: Produto, Preço, Praça e Promoção.",
+          "Culturais, Sociais, Pessoais (momento), Psicológicos, Medos, Tendências, Financeiro, Opinião de outros consumidores, Demográfico e Momento econômico.",
+          "Apenas Renda, Idade, Escolaridade e Profissão.",
+          "Fisiologia, Segurança, Afeto, Estima e Autorrealização."
+        ],
+        correct: 1,
+        explanation: "A Aula 04 detalha 10 fatores práticos: (1) Culturais, (2) Sociais, (3) Pessoais (momento), (4) Psicológicos, (5) Medos, (6) Tendências, (7) Financeiro, (8) Opinião de outros consumidores, (9) Demográfico e (10) Momento econômico.",
+        tip: "Dica de Prova: O trabalho em sala da Aula 04 pedia exatamente o paralelo desses 10 fatores com a Pirâmide de Maslow!"
+      },
+      {
+        aula: 4,
+        topic: "Aula 04 • Fatores Culturais, Sociais e Pessoais",
+        q: "Qual a diferença prática entre Fatores Culturais, Sociais e Pessoais (momento) segundo a Aula 04?",
+        options: [
+          "Culturais: gostos/costumes regionais e nacionais (ex.: futebol, carnaval, chuva no Norte); Sociais: ciclo de convivência/lugares; Pessoais: idade, ocupação, estilo de vida e momento de vida (recém-casados vs. primeiro filho).",
+          "Culturais e Sociais são idênticos e dependem apenas da taxa SELIC.",
+          "Fatores Pessoais referem-se apenas a medos de compra online.",
+          "Fatores Sociais referem-se exclusivamente a avaliações no ReclameAqui."
+        ],
+        correct: 0,
+        explanation: "Culturais variam do global ao regional (ex.: marcar compromissos após a chuva no Norte do país). Sociais envolvem o círculo de amizades, família e ambientes frequentados. Pessoais (momento) recortam idade, necessidade, estilo de vida, ocupação e fase da vida.",
+        tip: "Dica de Prova: Fatores Psicológicos incluem aspectos emocionais, traços de personalidade (ritmo de compra) e padrões de pensamento/ação."
+      },
+      {
+        aula: 4,
+        topic: "Aula 04 • Medos, Tendências e Opinião",
+        q: "Como o varejista deve lidar com o fator 'Medo' no ambiente virtual e com a 'Opinião de outros consumidores'?",
+        options: [
+          "Ignorar reclamações e remover informações de segurança do site.",
+          "Passar segurança com certificados online e site atualizado (reduzindo receio de fraude), além de monitorar pesquisas no Google, redes sociais e ReclameAqui.",
+          "Aumentar o preço para parecer mais confiável.",
+          "Proibir comentários de clientes nas redes sociais."
+        ],
+        correct: 1,
+        explanation: "O Medo nasce de experiências ruins, preconceito com o ramo, medo de perder oferta (escassez) ou receio de golpe online (que faz muitos preferirem a loja física). Certificados de segurança e site atualizado combatem isso, enquanto a prova social no Google e ReclameAqui valida a entrega real.",
+        tip: "Dica de Prova: Em Tendências (ex.: coleções de vestuário), quem acompanha o movimento deixa de só seguir e passa a ditar tendências."
+      },
+      {
+        aula: 4,
+        topic: "Aula 04 • Financeiro, Demográfico e Econômico",
+        q: "Sobre os fatores Financeiro, Demográfico e Momento Econômico na Aula 04, qual orientação é enfatizada?",
+        options: [
+          "Para anúncios demográficos, basta saber o CEP e a idade do cliente.",
+          "O preço alto já faz uma segmentação quase automática; é preciso provar custo-benefício e garantias. Na demografia, definir hábitos, valores, personalidade, rotina e dores; e em crises econômicas, ser franco e oferecer melhores formas de pagamento.",
+          "Em momentos de crise econômica, deve-se reduzir garantias e cortar parcelamentos.",
+          "O momento econômico é 100% controlável pelo lojista."
+        ],
+        correct: 1,
+        explanation: "Produtos de maior valor agregado exigem clareza de público-alvo, justificativa de custo-benefício e garantias. A segmentação demográfica eficaz vai além da localização, mapeando hábitos, valores, personalidade, rotina e dores. Em crises (fator incontrolável), franqueza e condições de pagamento melhores dão segurança.",
+        tip: "Dica de Prova: Note como a Aula 04 complementa a Aula 03 (comportamento) e prepara a Aula 05 (macroambiente)."
+      },
+
+      // AULA 05
+      {
+        aula: 5,
+        topic: "Aula 05 • Macroambiente e Fad vs. Trend",
+        q: "Quais são os 4 atributos do Macroambiente e a diferença vital entre Moda Passageira (Fad) e Tendência (Trend) segundo Kotler?",
+        options: [
+          "Estático, Absoluto, Previsível e Simples. Moda dura décadas; Tendência dura dias.",
+          "Dinâmico, Relativo, Incerto e Complexo. Moda (Fad) é imprevisível, curta e sem lastro estrutural (ex.: fidget spinner); Tendência (Trend) tem ímpeto, durabilidade e base econômica/demográfica/tecnológica (ex.: Pix, envelhecimento).",
+          "Controlável, Interno, Linear e Local. Não há diferença entre moda e tendência.",
+          "Apenas Econômico e Tecnológico; modas sustentam o planejamento de 10 anos."
+        ],
+        correct: 1,
+        explanation: "O macroambiente (6 forças: Demográfica, Econômica, Natural, Tecnológica, Política-Legal e Sociocultural) é incontrolável e tem 4 atributos: Dinâmico, Relativo, Incerto e Complexo. Investir em estoque permanente numa Moda (Fad) é erro grave; só Tendências sustentam o plano de longo prazo.",
+        tip: "Dica de Prova: As 5 etapas do monitoramento: Identificação -> Avaliação de Impacto -> Correlação Cruzada -> Projeção de Cenários -> Resposta nos 4Ps."
+      },
+      {
+        aula: 5,
+        topic: "Aula 05 • Economia, SELIC e Renda",
+        q: "Qual a diferença entre Renda Disponível e Renda Discricionária, e o que é o 'Efeito Tesoura' da alta da SELIC no varejo?",
+        options: [
+          "Renda Disponível é após impostos diretos (sustenta itens essenciais); Discricionária é o que sobra após necessidades básicas (lazer/moda, cortada primeiro em crises). A alta da SELIC encarece a parcela do cliente E o custo de financiar estoques/antecipar recebíveis da loja.",
+          "Renda Discricionária paga impostos; Renda Disponível é só para luxo.",
+          "A alta da SELIC reduz os juros do crediário e ajuda o varejo ampliado (veículos/construção).",
+          "Varejo Ampliado é mais resiliente que o Varejo Restrito."
+        ],
+        correct: 0,
+        explanation: "Renda Disponível = líquido após IRRF/INSS (supermercados, farmácias). Renda Discricionária = sobra após itens básicos (moda, eletrônicos, viagens). Na PMC/IBGE, o Varejo Restrito é mais resiliente que o Ampliado (veículos e material de construção dependem de crédito).",
+        tip: "Dica de Prova: Efeito Tesoura = aperto nos dois lados (consumidor com crédito caro/restrito + lojista com capital de giro caro)."
+      },
+      {
+        aula: 5,
+        topic: "Aula 05 • Trade-Down, Efeito Batom e Polarização",
+        q: "Como se diferenciam Efeito Trade-Down, Efeito Batom (Lipstick Effect) e Polarização do Consumo?",
+        options: [
+          "Trade-Down é abandonar totalmente a categoria; Efeito Batom é comprar carros de luxo na crise.",
+          "Trade-Down é migrar para opções mais baratas na mesma categoria (Private Labels, atacarejo, embalagens menores); Efeito Batom (Leonard Lauder) é cortar luxos caros e comprar pequenos indulgentes (cosméticos, chocolates finos); Polarização é fazer Trading-Down no básico e Trading-Up no especial.",
+          "Polarização significa comprar apenas em lojas físicas.",
+          "Trade-Down ocorre apenas nas classes A e B1."
+        ],
+        correct: 1,
+        explanation: "Na pressão econômica, o shopper adapta-se sem abandonar tudo: Trade-Down reduz desembolso (marca própria, embalagem menor); Efeito Batom compensa cortes grandes com pequenos mimos; Polarização combina economia extrema no básico (atacarejo) com indulgência (vinho importado). Micro-Merchandising (clusterização por renda) evita o erro do sortimento único.",
+        tip: "Dica de Prova: Grupo Boticário capturou o Efeito Batom + ESG (Boti Recicla) + digitalização."
+      },
+      {
+        aula: 5,
+        topic: "Aula 05 • Sociocultural, Tecnologia e Retail Media",
+        q: "Por que o Retail Media é chamado de 'nova mina de ouro' do varejo (margens brutas >70% vs. 2–4% no alimentar) e qual o papel de RFID e ESL?",
+        options: [
+          "Porque depende exclusivamente de cookies de terceiros e não mede ROAS.",
+          "Porque o varejista usa dados primários reais (First-Party Data) de compra em seus apps/telas com medição fechada de ROAS. RFID garante 99% de acuracidade de estoque (habilitando Ship-from-Store) e ESL atualiza preços via Wi-Fi sem erro no caixa.",
+          "Porque substitui totalmente a necessidade de logística e estoques.",
+          "RFID é uma rede social da Geração Alpha e ESL é uma sigla tributária."
+        ],
+        correct: 1,
+        explanation: "Com o fim dos cookies de terceiros e a LGPD, Amazon, Magalu, Carrefour e RD vendem mídia baseada em First-Party Data e ROAS auditável. Na loja Phygital: RFID lê centenas de peças sem linha de visão (99% acuracidade); ESL são etiquetas eletrônicas atualizadas por Wi-Fi; e Schumpeter explica a 'Destruição Criativa' (Kodak, Blockbuster).",
+        tip: "Dica de Prova: Lembre também das 5 coortes (Boomers, X, Millennials, Z, Alpha), Lares Unipessoais (>18%), Valores Centrais (difíceis de mudar) vs. Secundários (mudam), e Bauman (Vida para Consumo)."
+      },
+
+      // AULA 06
+      {
+        aula: 6,
+        topic: "Aula 06 • CIM e Ciclo da Comunicação",
+        q: "O que define a Comunicação Integrada de Marketing (CIM) segundo Kotler e quais os 5 elementos do Ciclo da Comunicação de Churchill & Peter (2000)?",
+        options: [
+          "CIM é usar apenas TV e rádio; o ciclo tem Preço, Produto, Praça, Promoção e Pessoas.",
+          "CIM é manter 'uma única voz clara, consistente e convincente em cada ponto de contato'; o ciclo segue: Emissor -> Codificação -> Canal -> Receptor -> Feedback (sujeito a Ruído).",
+          "CIM é delegar toda a comunicação aos fornecedores; o ciclo termina no Receptor sem Feedback.",
+          "CIM foca apenas em vendas B2B de galpões."
+        ],
+        correct: 1,
+        explanation: "A CIM garante sinergia entre anúncio, vitrine e vendedor, evitando desperdício de verba e construindo Brand Equity. O ciclo de Churchill & Peter vai de Emissor -> Codificação -> Canal -> Receptor -> Feedback, podendo sofrer Ruído no PDV físico ou digital. As 5 metas incluem criar consciência, formar imagens positivas, identificar clientes, relacionamento no canal e reter clientes.",
+        tip: "Dica de Prova: A empresa funciona como 'organismo vivo' (Scroferneker / Shimp) com significado compartilhado."
+      },
+      {
+        aula: 6,
+        topic: "Aula 06 • Os 6 Canais do Mix Promocional",
+        q: "Quais são os 6 canais do Mix de Comunicação no Varejo e qual a diferença clássica entre Propaganda e Promoção de Vendas?",
+        options: [
+          "Venda Pessoal, Propaganda, Assessoria de Imprensa, Promoção de Vendas, Patrocínio e Merchandising PDV. 'Propaganda dá a razão; Promoção dá o gatilho (incentivo imediato de curto prazo)'.",
+          "TV, Rádio, Jornal, Revista, Outdoor e Panfleto. Propaganda e Promoção são sinônimos.",
+          "CRM, ROAS, DOOH, UGC, RFID e ESL. Promoção é sempre paga em TV.",
+          "Apenas Venda Pessoal e Merchandising PDV existem no varejo físico."
+        ],
+        correct: 0,
+        explanation: "Os 6 canais: (1) Venda Pessoal (alta personalização/custo, varejo consultivo), (2) Propaganda (paga em massa), (3) Assessoria de Imprensa (mídia espontânea não paga, alta credibilidade), (4) Promoção de Vendas (cupons/amostras/brindes para giro imediato), (5) Patrocínio (eventos/causas) e (6) Merchandising PDV (produto/tempo/preço/quantidade certos no salão).",
+        tip: "Dica de Prova: Frase de ouro da Aula 06 (Slide 14): 'Propaganda dá a razão; promoção dá o gatilho.'"
+      },
+      {
+        aula: 6,
+        topic: "Aula 06 • 5 Tipos de Propaganda e Veículos",
+        q: "Quais são os 5 tipos de propaganda no varejo (Dias, Gracioso, Sampaio) e uma limitação típica dos veículos tradicionais (Shimp)?",
+        options: [
+          "Pioneira/Informativa, Persuasiva, Comparativa, Promocional e Corretiva. TV tem alto custo/dispersão; Rádio não tem visual; Revista tem compra antecipada; Jornal tem vida útil curta.",
+          "Digital, Impressa, Sonora, Visual e Olfativa.",
+          "Institucional, Sazonal, Viral, Oculta e Reversa.",
+          "TV tem baixo custo e nenhuma dispersão; Jornal tem vida útil de meses."
+        ],
+        correct: 0,
+        explanation: "Os 5 tipos são: Pioneira/Informativa (nova categoria), Persuasiva (atributos superiores), Comparativa (confronto direto com rival), Promocional (ofertas táticas) e Corretiva (retifica erro anterior). Cada mídia tradicional tem forças e limitações claras no quadro de Shimp (2001).",
+        tip: "Dica de Prova: Corretiva serve para retificar mensagens incorretas divulgadas anteriormente."
+      },
+      {
+        aula: 6,
+        topic: "Aula 06 • Atmosfera de Loja, DOOH e UGC",
+        q: "Segundo Baker et al. (2002), quais são os 3 fatores que compõem a Atmosfera de Loja e o que significam DOOH e UGC no varejo moderno?",
+        options: [
+          "Fatores Econômicos, Políticos e Legais. DOOH é entrega em casa e UGC é estoque.",
+          "Fatores Sociais (equipe/cordialidade), Fatores de Design (layout/circulação) e Fatores Ambientais (música/aromas/clima/iluminação). DOOH = Digital Out-of-Home (telas dinâmicas no PDV); UGC = User-Generated Content (prova social criada por clientes).",
+          "Apenas iluminação e preço baixo. DOOH é rádio e UGC é folheto.",
+          "Fatores Pessoais, Familiares e Culturais. UGC é um sistema de ERP."
+        ],
+        correct: 1,
+        explanation: "Os 3 fatores da atmosfera de loja (Sociais, Design e Ambientais) visam prolongar a permanência e estimular a compra por impulso. Na convergência digital: DOOH adapta telas no PDV por clima/horário, UGC traz prova social superior a anúncios frios, e casos como Magalu (persona Lu + vendedores no WhatsApp + QR Codes na loja) unificam a voz da marca.",
+        tip: "Dica de Prova: A síntese final da Aula 06 une Propósito (sem ruído) + Experiência (mix + atmosfera) + Escala (dados, IA e omnicanalidade)."
+      }
+    ];
+
+    function shuffleOptionsForDeck(cards) {
+      cards.forEach(card => {
+        const indexed = card.options.map((text, i) => ({ text, isCorrect: i === card.correct }));
+        for (let i = indexed.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+        }
+        card.options = indexed.map(item => item.text);
+        card.correct = indexed.findIndex(item => item.isCorrect);
+      });
+    }
+
+    shuffleOptionsForDeck(allCards);
+
+    let filteredCards = [...allCards];
+    let currentIndex = 0;
+    let answeredCount = 0;
+    let correctCount = 0;
+    let answeredSet = new Set();
+
+    const inner = document.getElementById('flashcard-inner');
+    const qText = document.getElementById('question-text');
+    const optsContainer = document.getElementById('options-container');
+    const feedbackMsg = document.getElementById('feedback-msg');
+    const flipToBackBtn = document.getElementById('flip-to-back-btn');
+    const flipToFrontBtn = document.getElementById('flip-to-front-btn');
+    const nextFromBackBtn = document.getElementById('next-from-back-btn');
+    const correctBox = document.getElementById('correct-answer-box');
+    const expText = document.getElementById('explanation-text');
+    const tipBox = document.getElementById('exam-tip-box');
+    const frontBadge = document.getElementById('front-badge');
+    const topicLabel = document.getElementById('topic-label');
+    const cardCounter = document.getElementById('card-counter');
+    const progressBar = document.getElementById('progress-bar');
+    const scoreDisplay = document.getElementById('score-display');
+
+    function renderCard() {
+      inner.classList.remove('rotate-y-180');
+      const card = filteredCards[currentIndex];
+      frontBadge.textContent = `Aula 0${card.aula}`;
+      topicLabel.textContent = card.topic;
+      qText.textContent = card.q;
+      cardCounter.textContent = `Card ${currentIndex + 1} de ${filteredCards.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / filteredCards.length) * 100}%`;
+
+      feedbackMsg.textContent = '';
+      feedbackMsg.className = 'text-sm font-medium';
+      flipToBackBtn.classList.add('hidden');
+
+      optsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      card.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-sm text-slate-200 transition flex items-start gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="font-bold text-amber-400 shrink-0">${letters[idx]})</span><span>${opt}</span>`;
+        btn.onclick = () => selectOption(idx, btn);
+        optsContainer.appendChild(btn);
+      });
+
+      correctBox.textContent = `${letters[card.correct]}) ${card.options[card.correct]}`;
+      expText.textContent = card.explanation;
+      tipBox.textContent = card.tip;
+    }
+
+    function selectOption(idx, clickedBtn) {
+      const card = filteredCards[currentIndex];
+      const buttons = optsContainer.querySelectorAll('button');
+      buttons.forEach(b => b.disabled = true);
+
+      const cardKey = `${card.aula}-${card.q}`;
+      if (!answeredSet.has(cardKey)) {
+        answeredSet.add(cardKey);
+        answeredCount++;
+        if (idx === card.correct) correctCount++;
+        scoreDisplay.textContent = `${correctCount} / ${answeredCount}`;
+      }
+
+      if (idx === card.correct) {
+        clickedBtn.classList.remove('bg-slate-800/70', 'border-slate-700/80');
+        clickedBtn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-200');
+        feedbackMsg.textContent = '✓ Resposta correta!';
+        feedbackMsg.className = 'text-sm font-semibold text-emerald-400';
+      } else {
+        clickedBtn.classList.remove('bg-slate-800/70', 'border-slate-700/80');
+        clickedBtn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-200');
+        const rightBtn = buttons[card.correct];
+        rightBtn.classList.remove('bg-slate-800/70', 'border-slate-700/80');
+        rightBtn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-200');
+        feedbackMsg.textContent = '✗ Veja a explicação no verso.';
+        feedbackMsg.className = 'text-sm font-semibold text-rose-400';
+      }
+      flipToBackBtn.classList.remove('hidden');
+    }
+
+    flipToBackBtn.onclick = () => inner.classList.add('rotate-y-180');
+    flipToFrontBtn.onclick = () => inner.classList.remove('rotate-y-180');
+
+    function nextCard() {
+      currentIndex = (currentIndex + 1) % filteredCards.length;
+      renderCard();
+    }
+    function prevCard() {
+      currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderCard();
+    }
+
+    nextFromBackBtn.onclick = nextCard;
+    document.getElementById('next-btn').onclick = nextCard;
+    document.getElementById('prev-btn').onclick = prevCard;
+
+    document.getElementById('shuffle-btn').onclick = () => {
+      shuffleOptionsForDeck(filteredCards);
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+      }
+      currentIndex = 0;
+      renderCard();
+    };
+
+    document.getElementById('reset-btn').onclick = () => {
+      shuffleOptionsForDeck(allCards);
+      answeredCount = 0;
+      correctCount = 0;
+      answeredSet.clear();
+      scoreDisplay.textContent = '0 / 0';
+      currentIndex = 0;
+      renderCard();
+    };
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+        });
+        btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 cursor-pointer';
+        const f = btn.dataset.filter;
+        filteredCards = f === 'all' ? [...allCards] : allCards.filter(c => String(c.aula) === f);
+        currentIndex = 0;
+        renderCard();
+      };
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
